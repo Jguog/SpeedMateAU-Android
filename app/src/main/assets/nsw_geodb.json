@@ -1,0 +1,129 @@
+{
+  "version": "2026.12-sample-nsw",
+  "note": "Representative offline sample dataset for testing in Sydney NSW. Always follow posted signs.",
+  "roadLimits": [
+    {
+      "name": "Pacific Hwy (Hornsby)",
+      "lat": -33.7042,
+      "lon": 151.0991,
+      "radiusM": 1200,
+      "limitKmh": 60
+    },
+    {
+      "name": "Great Western Hwy (Blacktown)",
+      "lat": -33.771,
+      "lon": 150.9063,
+      "radiusM": 1500,
+      "limitKmh": 60
+    },
+    {
+      "name": "George St / CBD",
+      "lat": -33.8688,
+      "lon": 151.2093,
+      "radiusM": 1400,
+      "limitKmh": 40
+    },
+    {
+      "name": "Parramatta Rd (Ashfield)",
+      "lat": -33.8886,
+      "lon": 151.1256,
+      "radiusM": 1500,
+      "limitKmh": 60
+    },
+    {
+      "name": "Military Rd (Mosman)",
+      "lat": -33.829,
+      "lon": 151.244,
+      "radiusM": 1400,
+      "limitKmh": 60
+    },
+    {
+      "name": "Sydney Harbour Bridge",
+      "lat": -33.8523,
+      "lon": 151.2108,
+      "radiusM": 900,
+      "limitKmh": 70
+    },
+    {
+      "name": "M1 Pacific Motorway (Wahroonga)",
+      "lat": -33.7115,
+      "lon": 151.117,
+      "radiusM": 1800,
+      "limitKmh": 90
+    },
+    {
+      "name": "M4 Western Motorway (Parramatta)",
+      "lat": -33.828,
+      "lon": 151.002,
+      "radiusM": 2000,
+      "limitKmh": 90
+    }
+  ],
+  "schoolZones": [
+    {
+      "name": "Hornsby South Public School",
+      "lat": -33.7072,
+      "lon": 151.1006,
+      "radiusM": 350,
+      "schoolLimitKmh": 40
+    },
+    {
+      "name": "Ashfield Public School",
+      "lat": -33.8878,
+      "lon": 151.1235,
+      "radiusM": 350,
+      "schoolLimitKmh": 40
+    },
+    {
+      "name": "Artarmon Public School",
+      "lat": -33.8091,
+      "lon": 151.1846,
+      "radiusM": 350,
+      "schoolLimitKmh": 40
+    },
+    {
+      "name": "Blacktown South Public School",
+      "lat": -33.7811,
+      "lon": 150.9165,
+      "radiusM": 350,
+      "schoolLimitKmh": 40
+    }
+  ],
+  "cameras": [
+    {
+      "name": "Red-light / Speed Camera \u2014 Pacific Hwy Hornsby",
+      "lat": -33.703,
+      "lon": 151.0985,
+      "type": "RED_LIGHT_SPEED",
+      "limitKmh": 60
+    },
+    {
+      "name": "Fixed Speed Camera \u2014 Harbour Bridge Approach",
+      "lat": -33.8482,
+      "lon": 151.2116,
+      "type": "FIXED_SPEED",
+      "limitKmh": 70
+    },
+    {
+      "name": "Red-light / Speed Camera \u2014 Parramatta Rd Ashfield",
+      "lat": -33.8892,
+      "lon": 151.1268,
+      "type": "RED_LIGHT_SPEED",
+      "limitKmh": 60
+    },
+    {
+      "name": "Fixed Speed Camera \u2014 Military Rd Mosman",
+      "lat": -33.8282,
+      "lon": 151.2422,
+      "type": "FIXED_SPEED",
+      "limitKmh": 60
+    },
+    {
+      "name": "Red-light / Speed Camera \u2014 Great Western Hwy Blacktown",
+      "lat": -33.7702,
+      "lon": 150.909,
+      "type": "RED_LIGHT_SPEED",
+      "limitKmh": 60
+    }
+  ]
+}
