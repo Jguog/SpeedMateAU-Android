@@ -14,7 +14,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
@@ -58,7 +57,7 @@ fun SettingsScreen(
     storageSummary: String,
     bleDevices: List<BleDeviceItem>,
     pairedCars: List<BleDeviceItem>,
-    onTestSound: () -> Unit,
+    onTestSound: (SpeedMateSettings) -> Unit,
     onApply: (SpeedMateSettings) -> Unit,
     onScanBle: () -> Unit,
     onStopBle: () -> Unit,
@@ -85,7 +84,11 @@ fun SettingsScreen(
                 SoundMode.entries.forEach { mode ->
                     FilterChip(
                         selected = draft.soundMode == mode,
-                        onClick = { draft = draft.copy(soundMode = mode) },
+                        onClick = {
+                            val next = draft.copy(soundMode = mode)
+                            draft = next
+                            onApply(next)
+                        },
                         label = { Text(mode.label, fontSize = 12.sp) }
                     )
                 }
@@ -97,7 +100,12 @@ fun SettingsScreen(
                 AlertStyle.entries.forEach { style ->
                     FilterChip(
                         selected = draft.alertStyle == style,
-                        onClick = { draft = draft.copy(alertStyle = style) },
+                        onClick = {
+                            val next = draft.copy(alertStyle = style)
+                            draft = next
+                            onApply(next)
+                            onTestSound(next)
+                        },
                         label = { Text(style.label, fontSize = 12.sp) }
                     )
                 }
@@ -105,7 +113,7 @@ fun SettingsScreen(
             if (draft.alertStyle == AlertStyle.TONE) {
                 SliderRow("Tone pitch", draft.speedingToneHz, 400f..2000f, " Hz") { draft = draft.copy(speedingToneHz = it) }
             }
-            Button(onClick = onTestSound) { Text("Test sound") }
+            Button(onClick = { onTestSound(draft) }) { Text("Test sound") }
 
             SliderRow("Sound volume", draft.soundVolume, 0f..100f, "%") { draft = draft.copy(soundVolume = it) }
             SliderRow("Speeding volume", draft.speedingVolume, 0f..100f, "%") { draft = draft.copy(speedingVolume = it) }
@@ -402,7 +410,7 @@ private fun SettingsSection(title: String, content: @Composable () -> Unit) {
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(title, fontWeight = FontWeight.Bold, color = SignalOrange, fontSize = 14.sp)
+            Text(title, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurface, fontSize = 14.sp)
             HorizontalDivider()
             content()
         }

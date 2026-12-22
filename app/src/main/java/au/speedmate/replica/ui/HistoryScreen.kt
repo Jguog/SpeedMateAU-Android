@@ -89,7 +89,7 @@ fun HistoryScreen(
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(
                 onClick = onExportCsv,
-                colors = ButtonDefaults.buttonColors(containerColor = SignalOrange),
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                 modifier = Modifier.weight(1f)
             ) { Text("Export CSV", fontSize = 12.sp, fontWeight = FontWeight.Bold) }
             OutlinedButton(
@@ -191,6 +191,7 @@ private fun SpeedLogView(samples: List<SpeedHistorySample>) {
             Column(modifier = Modifier.padding(10.dp)) {
                 Text("Recent GPS Speed (km/h)", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f))
                 Spacer(Modifier.height(6.dp))
+                val line = MaterialTheme.colorScheme.onSurface
                 Canvas(modifier = Modifier.fillMaxSize()) {
                     val maxV = maxOf(100f, (chartSamples.maxOfOrNull { it.speedKmh } ?: 0.0).toFloat() + 10f)
                     val stepX = if (chartSamples.size > 1) size.width / (chartSamples.size - 1) else size.width
@@ -204,7 +205,7 @@ private fun SpeedLogView(samples: List<SpeedHistorySample>) {
                             drawCircle(Color(0xFF94A3B8), radius = 2.5f, center = Offset(x, ly))
                         }
                     }
-                    drawPath(path, color = SignalOrange, style = Stroke(width = 4f))
+                    drawPath(path, color = line, style = Stroke(width = 4f))
                 }
             }
         }
@@ -250,7 +251,7 @@ private fun LoadedCamerasList(cameras: List<CameraEntry>, curLat: Double, curLon
                         Text("${c.type.replace('_', ' ')} · Limit ${c.limitKmh} km/h", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f))
                         Text("%.4f, %.4f".format(c.lat, c.lon), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f))
                     }
-                    Text(distStr, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = SignalOrange)
+                    Text(distStr, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurface)
                 }
             }
         }

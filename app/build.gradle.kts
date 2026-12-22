@@ -11,8 +11,8 @@ android {
         applicationId = "au.speedmate.replica"
         minSdk = 26
         targetSdk = 34
-        versionCode = 2
-        versionName = "1.6.0"
+        versionCode = 3
+        versionName = "1.6.1"
 
         vectorDrawables {
             useSupportLibrary = true

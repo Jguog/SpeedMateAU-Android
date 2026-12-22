@@ -311,8 +311,8 @@ class SpeedMateViewModel(app: Application) : AndroidViewModel(app), LocationList
         updateSettings(_settings.value.copy(soundMode = next))
     }
 
-    fun testAlert() {
-        alertEngine.playTest(_settings.value)
+    fun testAlert(settings: SpeedMateSettings = _settings.value) {
+        alertEngine.playTest(settings)
     }
 
     fun onCarLink(address: String, name: String?, connected: Boolean) {

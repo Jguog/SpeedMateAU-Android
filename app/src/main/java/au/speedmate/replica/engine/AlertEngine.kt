@@ -15,6 +15,7 @@ import java.util.Locale
 import kotlin.math.PI
 import kotlin.math.acos
 import kotlin.math.cos
+import kotlin.math.exp
 import kotlin.math.sin
 import kotlin.math.tan
 
@@ -102,10 +103,8 @@ class AlertEngine(context: Context) : TextToSpeech.OnInitListener {
         if (effectiveVol <= 0) return
         when (settings.alertStyle) {
             AlertStyle.VOICE -> {
-                if (ttsReady) {
-                    setLanguage(settings.speechLanguage.localeTag)
-                    val line = if (isCameraZone) "Speed camera. Reduce speed." else "Over the speed limit."
-                    tts?.speak(line, TextToSpeech.QUEUE_FLUSH, null, "sm_warn")
+                if (!speakLine(if (isCameraZone) "Speed camera. Reduce speed." else "Over the speed limit.", settings)) {
+                    playStyle(AlertStyle.CHIME, effectiveVol, if (isCameraZone) settings.cameraToneHz else settings.speedingToneHz)
                 }
             }
             else -> playStyle(settings.alertStyle, effectiveVol, if (isCameraZone) settings.cameraToneHz else settings.speedingToneHz)
@@ -115,31 +114,53 @@ class AlertEngine(context: Context) : TextToSpeech.OnInitListener {
     fun playTest(settings: SpeedMateSettings) {
         val vol = settings.soundVolume.coerceAtLeast(45)
         if (settings.alertStyle == AlertStyle.VOICE) {
-            if (!ttsReady) return
-            setLanguage(settings.speechLanguage.localeTag)
-            tts?.speak("Alert test.", TextToSpeech.QUEUE_FLUSH, null, "sm_test")
-            return
+            if (speakLine("Alert test.", settings)) return
         }
-        playStyle(settings.alertStyle, vol, settings.speedingToneHz)
+        val style = if (settings.alertStyle == AlertStyle.VOICE) AlertStyle.CHIME else settings.alertStyle
+        playStyle(style, vol, settings.speedingToneHz)
+    }
+
+    private fun speakLine(line: String, settings: SpeedMateSettings): Boolean {
+        if (!ttsReady) return false
+        setLanguage(settings.speechLanguage.localeTag)
+        tts?.speak(line, TextToSpeech.QUEUE_FLUSH, null, "sm_warn")
+        return true
     }
 
     private fun playStyle(style: AlertStyle, volume: Int, hz: Int) {
         val gain = (volume / 100.0).coerceIn(0.05, 1.0)
+        val pitch = hz.coerceIn(220, 2400)
         val samples = when (style) {
-            AlertStyle.DOUBLE -> tone(hz, 0.09, gain) + silence(0.08) + tone(hz, 0.12, gain)
-            AlertStyle.PULSE -> tone(680, 0.05, gain) + silence(0.08) + tone(680, 0.05, gain) + silence(0.08) + tone(680, 0.06, gain)
-            AlertStyle.BELL -> tone(698, 0.45, gain * 0.7) 
-            AlertStyle.TONE -> tone(hz, 0.28, gain)
-            AlertStyle.CHIME, AlertStyle.VOICE -> tone(784, 0.14, gain * 0.8) + tone(1175, 0.28, gain * 0.65)
+            AlertStyle.DOUBLE -> tone(pitch, 0.08, gain, square = true) + silence(0.07) + tone(pitch, 0.12, gain * 0.85, square = true)
+            AlertStyle.PULSE -> tick(gain) + silence(0.08) + tick(gain) + silence(0.08) + tick(gain * 0.8)
+            AlertStyle.BELL -> bell(gain)
+            AlertStyle.TONE -> tone(pitch, 0.32, gain)
+            AlertStyle.CHIME, AlertStyle.VOICE -> tone(523, 0.14, gain * 0.8) + silence(0.03) + tone(784, 0.32, gain * 0.7)
         }
         playPcm(samples)
     }
 
-    private fun tone(freq: Int, seconds: Double, gain: Double): ShortArray {
+    private fun tone(freq: Int, seconds: Double, gain: Double, square: Boolean = false): ShortArray {
         val n = (44100 * seconds).toInt().coerceAtLeast(1)
         return ShortArray(n) { i ->
             val env = (1.0 - i.toDouble() / n).coerceIn(0.0, 1.0)
-            (sin(2.0 * PI * freq * i / 44100.0) * gain * env * 32767.0).toInt().toShort()
+            val phase = 2.0 * PI * freq * i / 44100.0
+            val wave = if (square) (if (sin(phase) >= 0) 1.0 else -1.0) else sin(phase)
+            (wave * gain * env * 22000.0).toInt().coerceIn(-32767, 32767).toShort()
+        }
+    }
+
+    private fun tick(gain: Double): ShortArray = tone(1480, 0.04, gain, square = true)
+
+    private fun bell(gain: Double): ShortArray {
+        val n = (44100 * 0.7).toInt()
+        return ShortArray(n) { i ->
+            val t = i / 44100.0
+            val env = exp(-t * 5.5)
+            val wave = sin(2.0 * PI * 698 * t) * 0.7 +
+                sin(2.0 * PI * 1397 * t) * 0.25 +
+                sin(2.0 * PI * 2093 * t) * 0.12
+            (wave * env * gain * 22000.0).toInt().coerceIn(-32767, 32767).toShort()
         }
     }
 

@@ -69,7 +69,7 @@ fun SpeedMateApp(viewModel: SpeedMateViewModel) {
                     0 -> DrivingScreen(
                         state = uiState,
                         settings = settings,
-                        onCycleSoundMode = viewModel::cycleSoundMode,
+                        onSoundMode = { mode -> viewModel.updateSettings(settings.copy(soundMode = mode)) },
                         onTestSound = viewModel::testAlert,
                         onToggleDemo = { viewModel.setDemoMode(!uiState.demoMode) },
                         onToggleSleep = viewModel::toggleSleep
